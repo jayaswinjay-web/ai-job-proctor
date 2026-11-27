@@ -1,5 +1,7 @@
 [project]
-  subdomain = "testing-zqwc77sj"
+  subdomain = "testing-gci0hfci"
 
+# The agent id is created by `lk agent create` in the LiveKit Cloud project above.
+# The old id belonged to the retired testing-zqwc77sj project and must not be reused.
 [agent]
-  id = "CA_mmbTCZxKwKK5"
+  id = ""
