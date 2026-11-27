@@ -50,15 +50,21 @@ try {
 # 4. agent registration
 $agentLog = Join-Path $root 'agent.log'
 if (Test-Path $agentLog) {
-  $tail = Get-Content $agentLog -Tail 120
-  $registered = $tail | Where-Object { $_ -match 'registered worker' } | Select-Object -Last 1
-  if ($registered) { Write-Host '[OK] agent.log shows: registered worker' -ForegroundColor Green }
+  $registered = Select-String -Path $agentLog -Pattern 'registered worker' | Select-Object -Last 1
+  if ($registered) { Write-Host "[OK] agent.log shows: registered worker (line $($registered.LineNumber))" -ForegroundColor Green }
   else { Write-Host '[!] agent.log has no "registered worker" line yet - check agent.log' -ForegroundColor Yellow }
-  $err = $tail | Where-Object { $_ -match 'ERROR|error|failed|Unauthorized|401|403' } | Select-Object -Last 3
+  $job = Select-String -Path $agentLog -Pattern 'received job request' | Select-Object -Last 1
+  if ($job) { Write-Host "[OK] agent has received a job (last at line $($job.LineNumber))" -ForegroundColor Green }
+  $tail = Get-Content $agentLog -Tail 120
+  $err = $tail | Where-Object { $_ -match 'error in entry|Unauthorized|401|403|quota|credit' } | Select-Object -Last 3
   if ($err) { Write-Host '[!] recent agent errors:' -ForegroundColor Yellow; $err | ForEach-Object { Write-Host "    $_" } }
 } else {
   Write-Host '[!] agent.log not found - the voice agent has not been started' -ForegroundColor Yellow
 }
+$agentProc = Get-CimInstance Win32_Process -Filter "Name='node.exe'" |
+  Where-Object { $_.CommandLine -match 'voice-agent|src/index\.ts' } | Select-Object -First 1
+if ($agentProc) { Write-Host "[OK] voice agent process is running (pid $($agentProc.ProcessId))" -ForegroundColor Green }
+else { Write-Host '[X] no voice agent process found' -ForegroundColor Red }
 
 # 5. LiveKit CLI
 Write-Host ''

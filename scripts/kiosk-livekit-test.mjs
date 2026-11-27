@@ -64,6 +64,11 @@ page.on('console', (msg) => {
   }
 });
 page.on('pageerror', (err) => console.log(`[browser:error] ${err.message}`));
+page.on('requestfailed', (req) => {
+  const url = req.url();
+  if (url.startsWith('http://localhost:8090/presence')) return;
+  console.log(`[requestfailed] ${req.failure()?.errorText ?? '?'} ${url.slice(0, 160)}`);
+});
 
 console.log('KIOSK -> LIVEKIT CLOUD TEST');
 console.log('---------------------------');

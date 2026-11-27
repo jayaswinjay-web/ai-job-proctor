@@ -75,6 +75,16 @@ Override them with `VOICE_STT_MODEL`, `VOICE_LLM_MODEL`, `VOICE_TTS_MODEL` in `.
 | `agent.log` | LiveKit Cloud voice agent |
 | `face.log` | optional camera/face service on :8090 |
 
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `agent.log` has `assignment for job ... timed out` | The worker process could not start a job in time, usually because the machine was busy (large file scans, antivirus, another build). Close the heavy task and restart the agent: `scripts\restart-agent.cmd`. |
+| Kiosk stays on **இணைக்கிறது…** / "Connecting…" | Check `agent.log` for a job request. If the worker is not registered, restart the agent. |
+| Agent joins but there is no speech | LiveKit Cloud inference credits are exhausted or the model name is wrong. See the model list above and check Project → Usage in LiveKit Cloud. |
+| `PinoCloudExporter Failed to flush logs: fetch failed` | Harmless telemetry upload failure; the interview is not affected. |
+| `event loop blocked` / `VAD inference is slower than realtime` | The laptop is overloaded. Close other CPU-heavy apps; the warnings are not fatal but delay turns. |
+
 ## Notes
 
 - This version **needs internet** at interview time (LiveKit Cloud + inference gateway).
